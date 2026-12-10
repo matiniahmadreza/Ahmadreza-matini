@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner profile, level, streak, daily goal, completed lessons, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "currentLevel": { "type": "string", "enum": ["A1", "A2", "B1", "B2"] },
+        "dailyGoalMinutes": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "lastLessonId": { "type": "string" },
+        "lastLessonTitle": { "type": "string" },
+        "darkThemeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "ttsSpeechRate": { "type": "number" },
+        "completedGrammarIds": { "type": "array" },
+        "completedConversationIds": { "type": "array" },
+        "weakTopics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "currentLevel", "dailyGoalMinutes", "streakDays", "createdAt", "updatedAt"]
+    },
+    "VocabProgress": {
+      "title": "VocabProgress",
+      "description": "User vocabulary state, custom words, Leitner box, and review schedule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "armenian": { "type": "string" },
+        "persianPronunciation": { "type": "string" },
+        "persianMeaning": { "type": "string" },
+        "englishMeaning": { "type": "string" },
+        "partOfSpeech": { "type": "string" },
+        "category": { "type": "string" },
+        "exampleArmenian": { "type": "string" },
+        "examplePronunciation": { "type": "string" },
+        "exampleTranslation": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["A1", "A2", "B1", "B2"] },
+        "learningStatus": { "type": "string", "enum": ["NEW", "LEARNING", "REVIEW", "MASTERED"] },
+        "inLeitner": { "type": "boolean" },
+        "leitnerBox": { "type": "integer" },
+        "nextReviewEpochMs": { "type": "integer" },
+        "lastReviewEpochMs": { "type": "integer" },
+        "favorite": { "type": "boolean" },
+        "custom": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "customListName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "armenian", "persianPronunciation", "persianMeaning", "category", "difficulty", "learningStatus", "inLeitner", "leitnerBox", "createdAt", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed exercise/test score and mistake logs for adaptive revision.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topic": { "type": "string" },
+        "exerciseType": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "mistakes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topic", "exerciseType", "score", "totalQuestions", "correctCount", "createdAt", "updatedAt"]
+    },
+    "ExploreResource": {
+      "title": "ExploreResource",
+      "description": "Saved/custom Explore learning resources, completion, listening progress, and notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "creator": { "type": "string" },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2"] },
+        "contentType": { "type": "string" },
+        "persianDescription": { "type": "string" },
+        "duration": { "type": "string" },
+        "url": { "type": "string" },
+        "topics": { "type": "array" },
+        "saved": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "progressPercent": { "type": "integer" },
+        "personalNote": { "type": "string" },
+        "custom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "level", "url", "saved", "completed", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "DailyPlan": {
+      "title": "DailyPlan",
+      "description": "Daily study checklist completion and minutes tracked.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "goalMinutes": { "type": "integer" },
+        "completedTaskIds": { "type": "array" },
+        "minutesCompleted": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "goalMinutes", "minutesCompleted", "createdAt", "updatedAt"]
+    },
+    "TutorMessage": {
+      "title": "TutorMessage",
+      "description": "AI Armenian Tutor chat history for continuity.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "topic": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and learning preferences."
+    },
+    "/users/{userId}/vocabProgress/{vocabId}": {
+      "schema": { "$ref": "#/entities/VocabProgress" },
+      "description": "Per-user vocabulary overrides, custom words, and Leitner state."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Per-user quiz scores and logged mistakes."
+    },
+    "/users/{userId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/ExploreResource" },
+      "description": "Per-user saved/custom Explore resources and notes."
+    },
+    "/users/{userId}/dailyPlans/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyPlan" },
+      "description": "Per-user daily study routine records."
+    },
+    "/users/{userId}/tutorMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/TutorMessage" },
+      "description": "Per-user AI tutor conversation messages."
+    }
+  }
+}

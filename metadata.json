@@ -1,0 +1,6 @@
+{
+  "name": "ارمنی‌یار",
+  "description": "اپلیکیشن شخصی آموزش زبان ارمنی شرقی برای فارسی‌زبانان ساکن ارمنستان با واژگان، گرامر، مکالمه، سیستم لایتنر و معلم هوشمند",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,296 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.currentLevel in ['A1', 'A2', 'B1', 'B2'] &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 10 && data.dailyGoalMinutes <= 180 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+             (!('lastActiveDate' in data) || (data.lastActiveDate is string && data.lastActiveDate.size() <= 20)) &&
+             (!('lastLessonId' in data) || (data.lastLessonId is string && data.lastLessonId.size() <= 100)) &&
+             (!('lastLessonTitle' in data) || (data.lastLessonTitle is string && data.lastLessonTitle.size() <= 120)) &&
+             (!('darkThemeMode' in data) || data.darkThemeMode in ['SYSTEM', 'LIGHT', 'DARK']) &&
+             (!('ttsSpeechRate' in data) || (data.ttsSpeechRate is number && data.ttsSpeechRate >= 0.4 && data.ttsSpeechRate <= 2.0)) &&
+             (!('completedGrammarIds' in data) || isBoundedStringList(data.completedGrammarIds, 50)) &&
+             (!('completedConversationIds' in data) || isBoundedStringList(data.completedConversationIds, 50)) &&
+             (!('weakTopics' in data) || isBoundedStringList(data.weakTopics, 50)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVocabProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.armenian is string && data.armenian.size() >= 1 && data.armenian.size() <= 120 &&
+             data.persianPronunciation is string && data.persianPronunciation.size() >= 1 && data.persianPronunciation.size() <= 200 &&
+             data.persianMeaning is string && data.persianMeaning.size() >= 1 && data.persianMeaning.size() <= 200 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.difficulty in ['A1', 'A2', 'B1', 'B2'] &&
+             data.learningStatus in ['NEW', 'LEARNING', 'REVIEW', 'MASTERED'] &&
+             data.inLeitner is bool &&
+             data.leitnerBox is int && data.leitnerBox >= 1 && data.leitnerBox <= 5 &&
+             (!('englishMeaning' in data) || (data.englishMeaning is string && data.englishMeaning.size() <= 200)) &&
+             (!('partOfSpeech' in data) || (data.partOfSpeech is string && data.partOfSpeech.size() <= 50)) &&
+             (!('exampleArmenian' in data) || (data.exampleArmenian is string && data.exampleArmenian.size() <= 300)) &&
+             (!('examplePronunciation' in data) || (data.examplePronunciation is string && data.examplePronunciation.size() <= 300)) &&
+             (!('exampleTranslation' in data) || (data.exampleTranslation is string && data.exampleTranslation.size() <= 300)) &&
+             (!('nextReviewEpochMs' in data) || (data.nextReviewEpochMs is int && data.nextReviewEpochMs >= 0)) &&
+             (!('lastReviewEpochMs' in data) || (data.lastReviewEpochMs is int && data.lastReviewEpochMs >= 0)) &&
+             (!('favorite' in data) || data.favorite is bool) &&
+             (!('custom' in data) || data.custom is bool) &&
+             (!('deleted' in data) || data.deleted is bool) &&
+             (!('customListName' in data) || (data.customListName is string && data.customListName.size() <= 80)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuizResult(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 100 &&
+             data.exerciseType is string && data.exerciseType.size() >= 1 && data.exerciseType.size() <= 50 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 100 &&
+             (!('mistakes' in data) || isBoundedStringList(data.mistakes, 30)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidExploreResource(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.level in ['A1', 'A2', 'B1', 'B2'] &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 500 &&
+             data.saved is bool &&
+             data.completed is bool &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             (!('creator' in data) || (data.creator is string && data.creator.size() <= 100)) &&
+             (!('contentType' in data) || (data.contentType is string && data.contentType.size() <= 50)) &&
+             (!('persianDescription' in data) || (data.persianDescription is string && data.persianDescription.size() <= 500)) &&
+             (!('duration' in data) || (data.duration is string && data.duration.size() <= 40)) &&
+             (!('topics' in data) || isBoundedStringList(data.topics, 15)) &&
+             (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 1000)) &&
+             (!('custom' in data) || data.custom is bool) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyPlan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 20 &&
+             data.goalMinutes is int && data.goalMinutes >= 10 && data.goalMinutes <= 180 &&
+             data.minutesCompleted is int && data.minutesCompleted >= 0 && data.minutesCompleted <= 600 &&
+             (!('completedTaskIds' in data) || isBoundedStringList(data.completedTaskIds, 20)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTutorMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.role in ['user', 'model'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 6000 &&
+             (!('topic' in data) || (data.topic is string && data.topic.size() <= 80)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'currentLevel', 'dailyGoalMinutes', 'streakDays', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'currentLevel', 'dailyGoalMinutes', 'streakDays',
+                         'lastActiveDate', 'lastLessonId', 'lastLessonTitle', 'darkThemeMode', 'ttsSpeechRate',
+                         'completedGrammarIds', 'completedConversationIds', 'weakTopics', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'currentLevel', 'dailyGoalMinutes', 'streakDays',
+                         'lastActiveDate', 'lastLessonId', 'lastLessonTitle', 'darkThemeMode', 'ttsSpeechRate',
+                         'completedGrammarIds', 'completedConversationIds', 'weakTopics', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /vocabProgress/{vocabId} {
+        allow get: if isOwner(userId) && isValidId(vocabId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(vocabId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'armenian', 'persianPronunciation', 'persianMeaning',
+                           'category', 'difficulty', 'learningStatus', 'inLeitner', 'leitnerBox',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'armenian', 'persianPronunciation', 'persianMeaning', 'englishMeaning',
+                           'partOfSpeech', 'category', 'exampleArmenian', 'examplePronunciation',
+                           'exampleTranslation', 'difficulty', 'learningStatus', 'inLeitner', 'leitnerBox',
+                           'nextReviewEpochMs', 'lastReviewEpochMs', 'favorite', 'custom', 'deleted',
+                           'customListName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidVocabProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(vocabId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidVocabProgress(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'armenian', 'persianPronunciation', 'persianMeaning', 'englishMeaning',
+                           'partOfSpeech', 'category', 'exampleArmenian', 'examplePronunciation',
+                           'exampleTranslation', 'difficulty', 'learningStatus', 'inLeitner', 'leitnerBox',
+                           'nextReviewEpochMs', 'lastReviewEpochMs', 'favorite', 'custom', 'deleted',
+                           'customListName', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(vocabId);
+      }
+
+      match /quizResults/{resultId} {
+        allow get: if isOwner(userId) && isValidId(resultId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(resultId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'topic', 'exerciseType', 'score', 'totalQuestions', 'correctCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'topic', 'exerciseType', 'score', 'totalQuestions', 'correctCount',
+                           'mistakes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidQuizResult(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(resultId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidQuizResult(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'topic', 'exerciseType', 'score', 'totalQuestions', 'correctCount',
+                           'mistakes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(resultId);
+      }
+
+      match /resources/{resourceId} {
+        allow get: if isOwner(userId) && isValidId(resourceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(resourceId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'level', 'url', 'saved', 'completed', 'progressPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'creator', 'level', 'contentType', 'persianDescription',
+                           'duration', 'url', 'topics', 'saved', 'completed', 'progressPercent',
+                           'personalNote', 'custom', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidExploreResource(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(resourceId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidExploreResource(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'creator', 'level', 'contentType', 'persianDescription',
+                           'duration', 'url', 'topics', 'saved', 'completed', 'progressPercent',
+                           'personalNote', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(resourceId);
+      }
+
+      match /dailyPlans/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'goalMinutes', 'minutesCompleted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'goalMinutes', 'completedTaskIds', 'minutesCompleted',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyPlan(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDailyPlan(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'goalMinutes', 'completedTaskIds', 'minutesCompleted', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      match /tutorMessages/{msgId} {
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(msgId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'text', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'text', 'topic', 'createdAt', 'updatedAt']) &&
+                         isValidTutorMessage(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+    }
+  }
+}
